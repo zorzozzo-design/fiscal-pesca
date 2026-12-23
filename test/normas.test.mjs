@@ -570,13 +570,14 @@ test('R44: aviãozinho no mar é vermelho (rol de petrechos taxativo)', () => {
   assert.ok(!tem(ab({ localTipo: 'Laguna do Armazém', petrechos: [pet('Aviãozinho', { malhaMm: 25 })] }), 'R44'));
 });
 
-test('Lei 15.587/2026: espécie ameaçada mantém o art. 34 e indica as hipóteses dos arts. 29, § 4º, I e 29-A, § 2º, I', () => {
+test('Lei 15.587/2026: captura de ameaçada segue no art. 34 (art. 29, § 6º exclui a pesca); guarda, transporte ou venda, art. 29-A, § 2º, I', () => {
   const r = checar(ab({ area: 'mar', localTipo: 'Praia (desembarcado)', pescado: [{ especie: 'Miraguaia (Pogonias courbina)', kg: 3 }] }), cfg).find(m => m.regra === 'R27');
   assert.equal(r.nivel, 'vermelho');
   assert.match(r.enquadramento, /art\. 34, p\. ún\., I/);
-  assert.match(r.enquadramento, /art\. 29, § 4º, I/);
+  assert.doesNotMatch(r.enquadramento, /29, § 4º/); // o art. 29 não se aplica aos atos de pesca
+  assert.match(r.enquadramento, /art\. 29, § 6º/);
   assert.match(r.enquadramento, /art\. 29-A, § 2º, I/);
-  assert.match(r.enquadramento, /não pacificada/);
+  assert.match(r.enquadramento, /juiz/); // pena máxima acima de 4 anos: fiança só judicial (CPP, art. 322)
   assert.match(r.norma, /1\.667\/2026/);
   assert.doesNotMatch(r.norma, /445\/2014/); // revogada pela Portaria GM/MMA 1.667/2026
 });

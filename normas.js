@@ -120,8 +120,9 @@ const NORMA_AMEACADAS = 'Lei RS 15.223/2018, art. 30, III; Decreto RS 51.797/201
 const CRIME_34 = 'Crime: Lei 9.605/98, art. 34 c/c art. 36 · Infração: Dec. 6.514/2008, art. 35';
 const CRIME_34_II = 'Crime: Lei 9.605/98, art. 34, p. ún., II c/c art. 36 · Infração: Dec. 6.514/2008, art. 35, p. ún., II';
 const CRIME_34_I = 'Crime: Lei 9.605/98, art. 34, p. ún., I c/c art. 36 · Infração: Dec. 6.514/2008, art. 35, p. ún., I';
-// Lei 15.587/2026: penas maiores nos crimes contra a fauna (o art. 34 não mudou). Para a espécie ameaçada, hipóteses em análise.
-const CRIME_AMEACADA = CRIME_34_I + ' · Lei 15.587/2026, hipóteses (interpretação não pacificada, consulte a assessoria jurídica e o MP): captura, art. 29, § 4º, I (3 a 7,5 anos); guarda, transporte ou venda, art. 29-A, § 2º, I (3 a 8 anos)';
+// Lei 15.587/2026: penas maiores nos crimes contra a fauna; o art. 34 não mudou. O art. 29 não se aplica aos atos de pesca (§ 6º),
+// mas o novo art. 29-A não repete essa ressalva e alcança a fauna aquática (Orientação técnico-operacional do 1º BPAmb, dez/2026).
+const CRIME_AMEACADA = CRIME_34_I + ' · Captura (ato de pesca): art. 34, pois o art. 29 não se aplica à pesca (art. 29, § 6º). Guarda, transporte ou venda de espécie ameaçada: pode configurar o art. 29-A, § 2º, I (Lei 15.587/2026; reclusão de 3 a 8 anos). Nesse caso, em flagrante, apresentar à autoridade de polícia judiciária; fiança só pelo juiz (CPP, art. 322)';
 
 const chave = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const mmdd = data => data.slice(5, 10);
