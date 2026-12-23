@@ -593,3 +593,10 @@ test('Bagre na Bacia do Tramandaí: safra 2027 de 01/04 a 14/12, só automonitor
   assert.ok(ok.some(m => m.regra === 'R27' && m.nivel === 'ok') && !ok.some(m => m.nivel === 'vermelho'));
   assert.ok(globalThis.Normas.defesosDe('tramandai', '2027-05-10').some(d => d.nome.startsWith('Bagre') && d.estado === 'vigente'));
 });
+
+test('Crime de pesca: não cabe TC, condução à DP (só com motivo vermelho de crime)', () => {
+  const { conducaoDP } = globalThis.Normas;
+  assert.equal(conducaoDP([{ nivel: 'vermelho', enquadramento: 'Crime: Lei 9.605/98, art. 34 c/c art. 36 · Infração: Dec. 6.514/2008, art. 35' }]), true);
+  assert.equal(conducaoDP([{ nivel: 'amarelo', enquadramento: 'Crime: Lei 9.605/98, art. 34' }]), false);
+  assert.equal(conducaoDP([{ nivel: 'vermelho', enquadramento: '' }, { nivel: 'vermelho' }]), false); // só infração ou norma municipal
+});

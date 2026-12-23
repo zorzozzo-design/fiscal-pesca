@@ -504,5 +504,8 @@ const AREAS_MAPA = {
   peixe: { nome: 'Parque Nacional da Lagoa do Peixe', camadas: [['Parque Nacional (Decreto 93.546/1986, aproximado)', '#2e7d32', PARNA_PEIXE], ['Trecho vedado ao sul da barra (TC 02/2019)', '#c62828', PEIXE_VEDADO_SUL]] },
 };
 
-globalThis.Normas = { AREAS_MAPA, noPoligono, ateBorda, checar, multaReferencia, defesosDe, DEFESOS, RESUMO, RESUMO_TODOS, AMEACADAS_GUIA, LOCAIS, TAMANHO_MINIMO, CALENDARIO_PATOS };
+// Crime de pesca: não cabe TC; condução à DP. Só quando há motivo vermelho enquadrado como crime.
+const conducaoDP = motivos => motivos.some(m => m.nivel === 'vermelho' && /^Crime:/.test(m.enquadramento || ''));
+
+globalThis.Normas = { conducaoDP, AREAS_MAPA, noPoligono, ateBorda, checar, multaReferencia, defesosDe, DEFESOS, RESUMO, RESUMO_TODOS, AMEACADAS_GUIA, LOCAIS, TAMANHO_MINIMO, CALENDARIO_PATOS };
 })();

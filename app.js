@@ -1,6 +1,6 @@
 const { corrigirCadastro, juntarPessoas, lerAutorizacao, mesclarAutorizacao, normNome, ler, mesclar, temporadaAtual, situacao, buscar, parecido, cpfValido, criar, lerConsulta, identificar, AVISO_TXT } = window.Lista;
 const { avaliar, ultimaConsulta, corDe, AREAS_COM_LISTA } = window.Semaforo;
-const { checar, multaReferencia, defesosDe, DEFESOS, RESUMO, RESUMO_TODOS, AMEACADAS_GUIA, TAMANHO_MINIMO, LOCAIS } = window.Normas;
+const { checar, conducaoDP, multaReferencia, defesosDe, DEFESOS, RESUMO, RESUMO_TODOS, AMEACADAS_GUIA, TAMANHO_MINIMO, LOCAIS } = window.Normas;
 const { lerXlsx, lerEstabelecimentos, mesclarEstabelecimentos } = window.Planilha;
 const { registroDaEmbarcacao, conferirEmbarcacao, textoDe, lerCsv, lerFrotaPdf, lerFrotaPlanilha, mesclarFrota, buscarFrota, lembreteFrota, fiscalizacoesDe } = window.Frota;
 const { ORLA, MUNICIPIOS_ORLA, zonasDe, GUIA_ESTADUAL } = window.Orla;
@@ -706,7 +706,7 @@ function telaAbordagem(param) {
     $('#sem').innerHTML = `<div class="card sem sem-${s.cor}"><div class="sem-cor">${COR_TXT[s.cor]}</div>
       <ul>${s.motivos.map(m => `<li class="m-${m.nivel}">${esc(m.texto)}${m.norma ? `<div class="sem-norma">${esc(m.norma)}${m.enquadramento ? ' · ' + esc(m.enquadramento) : ''}</div>` : ''}</li>`).join('')}</ul>
       ${(() => { const kg = ab.pescado.reduce((t, x) => t + (+x.kg || 0), 0), mr = multaReferencia(s.motivos, kg);
-        return mr ? `<div class="sem-multa">Multa mínima de referência: ${fmtReais(mr.minimo)} (Dec. 6.514/2008, art. ${mr.artigo}: ${mr.artigo === 35 ? 'R$ 700' : 'R$ 300'} + R$ 20 por kg, ${String(kg).replace('.', ',')} kg)</div>` : ''; })()}</div>`;    const irr = s.motivos.filter(m => m.nivel !== 'ok').length, ba = $('#ba-cor');
+        return (conducaoDP(s.motivos) ? '<div class="sem-multa"><b>Crime: não cabe TC. Condução à DP.</b></div>' : '') + (mr ? `<div class="sem-multa">Multa mínima de referência: ${fmtReais(mr.minimo)} (Dec. 6.514/2008, art. ${mr.artigo}: ${mr.artigo === 35 ? 'R$ 700' : 'R$ 300'} + R$ 20 por kg, ${String(kg).replace('.', ',')} kg)</div>` : ''); })()}</div>`;    const irr = s.motivos.filter(m => m.nivel !== 'ok').length, ba = $('#ba-cor');
     ba.className = 'ba-cor sem-' + s.cor;
     ba.textContent = COR_TXT[s.cor] + (irr ? ` · ${irr} ${irr === 1 ? 'motivo' : 'motivos'}` : '');
     desenharEnvs();
@@ -1650,7 +1650,7 @@ function telaGuia() {
         <li><b>Tentativa:</b> pela Lei 9.605/98, art. 36, pesca é todo ato tendente a retirar peixe. A tentativa também é pesca.</li>
         <li><b>Lei 15.587/2026</b> (DOU de 16/12/2026, em vigor na publicação, sem retroagir): aumentou as penas dos crimes contra a fauna. <b>O art. 34 (pesca) não mudou</b>: detenção de 1 a 3 anos, ou multa, ou ambas. As multas do Dec. 6.514/2008 também não mudaram.</li>
         <li><b>Espécie ameaçada.</b> A captura é ato de pesca: art. 34, p. ún., I. O art. 29 (agora com 2 a 5 anos, e 3 a 7,5 anos com o § 4º) não se aplica aos atos de pesca (art. 29, § 6º, mantido). Já o novo art. 29-A não repete essa ressalva e alcança a fauna aquática: guarda, transporte, venda, compra ou recebimento irregular de espécie ameaçada pode configurar o art. 29-A, § 2º, I (reclusão de 3 a 8 anos), mesmo sem lucro no caput; com lucro, também o inciso VIII. Peixe já morto na peixaria não prova sozinho o resultado morte (inciso IX). Bagre-branco do automonitoramento, dentro das condições, não é irregular. Registre espécie, quantidade, procedência e a autorização exigível.</li>
-        <li><b>Rito</b> (pela pena máxima): até 2 anos, termo circunstanciado (Lei 9.099/95, art. 61). Acima de 2 até 4 anos, procedimento comum; fiança policial pode caber se houver flagrante (CPP, art. 322). Acima de 4 anos, só o juiz arbitra fiança (não é crime inafiançável). Nos crimes que deixaram de ser de menor potencial ofensivo com a lei nova (arts. 29, 29-A e 32, §§ 1º-D e 1º-E), em flagrante, não cabe TC: apresente o autor à autoridade de polícia judiciária (Orientação técnico-operacional do 1º BPAmb, dez/2026). O art. 34 não mudou.</li>
+        <li><b>Rito</b> (pela pena máxima): até 2 anos, termo circunstanciado (Lei 9.099/95, art. 61). Acima de 2 até 4 anos, procedimento comum; fiança policial pode caber se houver flagrante (CPP, art. 322). Acima de 4 anos, só o juiz arbitra fiança (não é crime inafiançável). Nos crimes que deixaram de ser de menor potencial ofensivo com a lei nova (arts. 29, 29-A e 32, §§ 1º-D e 1º-E), em flagrante, não cabe TC: apresente o autor à autoridade de polícia judiciária (Orientação técnico-operacional do 1º BPAmb, dez/2026). <b>Crime de pesca (art. 34): não cabe TC; condução à DP.</b></li>
         <li><b>Infração:</b> Dec. 6.514/2008, art. 35: R$ 700 a R$ 100.000, mais R$ 20 por kg ou fração.</li>
         <li><b>Sem autorização ou registro:</b> Dec. 6.514/2008, art. 37: R$ 300 a R$ 10.000, mais R$ 20 por kg.</li>
         <li>O app indica. A equipe decide e autua.</li></ul></details>`;
