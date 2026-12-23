@@ -341,3 +341,16 @@ test('consulta do PesqBrasil sem cadastro: "não foi encontrado" vira situação
   assert.deepEqual([r.rgp, r.digitos, r.locais], ['', null, []]);
   assert.equal(lerConsulta(txt.replace(/\n/g, '\r\n').replace('Pesq Brasil', 'PesqBrasil')).situacao, 'Não encontrado');
 });
+
+test('categoriasAutorizacao: categorias das listas da prefeitura, sem repetir, em ordem', () => {
+  const { categoriasAutorizacao, temCategoria } = globalThis.Lista;
+  const ps = [
+    { autorizacoes: [{ area: 'tramandai', categoria: 'Baliza Tramandaí' }, { area: 'tramandai', categoria: 'Embarcado' }] },
+    { autorizacoes: [{ area: 'tramandai', categoria: 'Baliza Imbé' }, { area: 'tramandai', categoria: 'Embarcado' }] },
+    { autorizacoes: [{ area: 'tramandai', categoria: '' }] }, {},
+  ];
+  assert.deepEqual(categoriasAutorizacao(ps), ['Baliza Imbé', 'Baliza Tramandaí', 'Embarcado']);
+  assert.equal(temCategoria(ps[0], 'Embarcado'), true);
+  assert.equal(temCategoria(ps[1], 'Baliza Tramandaí'), false);
+  assert.equal(temCategoria(ps[3], 'Embarcado'), false);
+});

@@ -366,5 +366,9 @@ function buscar(ps, q) {
   return ps.filter(p => p.nomeNorm.includes(n) || (p.licencas || []).some(l => normNome(l.nomeLista).includes(n)));
 }
 
-globalThis.Lista = { corrigirCadastro, juntarPessoas, lerAutorizacao, mesclarAutorizacao, normNome, digitos, linhas, ler, parecido, mesclar, temporadaAtual, situacao, buscar, cpfValido, criar, lerConsulta, identificar, AVISO_TXT };
+// Categorias das listas da prefeitura (Baliza Tramandaí, Baliza Imbé, Fora de Baliza, Embarcado...), para o filtro de pescadores.
+const categoriasAutorizacao = ps => [...new Set(ps.flatMap(p => (p.autorizacoes || []).map(a => a.categoria).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt'));
+const temCategoria = (p, cat) => (p.autorizacoes || []).some(a => a.categoria === cat);
+
+globalThis.Lista = { categoriasAutorizacao, temCategoria, corrigirCadastro, juntarPessoas, lerAutorizacao, mesclarAutorizacao, normNome, digitos, linhas, ler, parecido, mesclar, temporadaAtual, situacao, buscar, cpfValido, criar, lerConsulta, identificar, AVISO_TXT };
 })();

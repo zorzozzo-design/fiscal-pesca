@@ -1,4 +1,4 @@
-const { corrigirCadastro, juntarPessoas, lerAutorizacao, mesclarAutorizacao, normNome, ler, mesclar, temporadaAtual, situacao, buscar, parecido, cpfValido, criar, lerConsulta, identificar, AVISO_TXT } = window.Lista;
+const { categoriasAutorizacao, temCategoria, corrigirCadastro, juntarPessoas, lerAutorizacao, mesclarAutorizacao, normNome, ler, mesclar, temporadaAtual, situacao, buscar, parecido, cpfValido, criar, lerConsulta, identificar, AVISO_TXT } = window.Lista;
 const { avaliar, ultimaConsulta, corDe, AREAS_COM_LISTA } = window.Semaforo;
 const { checar, conducaoDP, multaReferencia, defesosDe, DEFESOS, RESUMO, RESUMO_TODOS, AMEACADAS_GUIA, TAMANHO_MINIMO, LOCAIS } = window.Normas;
 const { lerXlsx, lerEstabelecimentos, mesclarEstabelecimentos } = window.Planilha;
@@ -270,6 +270,7 @@ function telaLista() {
     return;
   }
   // Busca e filtros fixos no topo; a lista rola dentro da própria caixa.
+  const cats = categoriasAutorizacao(todos);
   const lembrete = [lembreteBackup(db.cfg.ultimoBackup, hojeIso(), true), lembreteFrota(db.cfg.importacaoFrota?.data, hojeIso())].filter(Boolean).join(' ');
   app.innerHTML = `<div class="tela-lista"><div class="lista-topo">${lembrete ? `<p class="msg erro peq lembrete">${esc(lembrete)} <a href="#/dados">Abrir Dados</a></p>` : ''}${faixaDefesos()}
       <p class="muted peq">${AREAS_LISTA.map(a => `${esc(AREA_CURTA[a])}: ${esc(at[a] || 'lista não importada')}`).join(' · ')}
@@ -282,6 +283,7 @@ function telaLista() {
           <option value="atual">Na lista atual</option>
           <option value="saiu">Saiu da lista atual</option>
           <option value="digitos">Mesmos dígitos de outra pessoa</option>
+          ${cats.length ? `<optgroup label="Listas da prefeitura">${cats.map(c => `<option value="cat:${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>` : ''}
         </select>
       </div>
       <p id="cont" class="muted peq"></p></div>
@@ -292,6 +294,7 @@ function telaLista() {
   const desenhar = () => {
     let ps = buscar(todos, filtro.q);
     if (filtro.sit === 'digitos') ps = ps.filter(p => dig.get(p.digitos) > 1);
+    else if (filtro.sit.startsWith('cat:')) ps = ps.filter(p => temCategoria(p, filtro.sit.slice(4)));
     else if (filtro.sit) ps = ps.filter(p => situacoes(p, at).some(([, s]) => s === filtro.sit));
     ps.sort((a, b) => a.nomeNorm.localeCompare(b.nomeNorm));
     $('#cont').textContent = `${ps.length} de ${todos.length} pescadores`;
