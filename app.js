@@ -1745,6 +1745,7 @@ function telaMapa() {
 function marcarNav() {
   const h = location.hash.startsWith('#/dados') ? '#/dados' : /^#\/(normas|guia|mapa)/.test(location.hash) ? '#/guia' : /^#\/(ab|pendencias|denuncia|vinculos)/.test(location.hash) ? '#/abordagens' : location.hash.startsWith('#/embarcacoes') ? '#/embarcacoes' : '#/';
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === h));
+  document.querySelector('#nav a.ativo')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function rotear() {
   if (!db) return telaSenha();

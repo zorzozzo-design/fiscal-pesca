@@ -305,8 +305,16 @@ button.mini { padding: 2px 8px; min-height: 28px; font-size: .8rem; }
 .abas-seg { display: grid; grid-template-columns: repeat(4, 1fr); }
 .abas-seg a { min-width: 0; white-space: nowrap; }
 @media (max-width: 480px) { .abas-seg { grid-template-columns: 1fr 1fr; } }
-/* Celular estreito: cabem as 5 abas, o tema e o cadeado. */
-@media (max-width: 420px) { nav { gap: 0; } nav a { padding: 6px 2px; font-size: .78rem; } #btn-tema, #btn-bloquear { padding: 6px 5px; min-height: 34px; } }
+/* Celular: barra de abas em tamanho normal, rolável de lado (a aba ativa rola até ficar visível). */
+@media (max-width: 460px) {
+  .topo { justify-content: flex-start; padding-left: 8px; padding-right: 8px; }
+  nav { flex: 1; min-width: 0; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  nav::-webkit-scrollbar { display: none; }
+  nav > * { flex-shrink: 0; }
+  nav a { padding: 8px 12px; font-size: 1rem; }
+  #btn-tema, #btn-bloquear { padding: 6px 10px; min-height: 40px; }
+  #btn-bloquear { position: sticky; right: 0; background: var(--card); box-shadow: -12px 0 8px var(--card); }
+}
 /* Aviso de ação executada (rodapé) e tela de carregamento com peixe. */
 #aviso { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30;
   width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 10px; text-align: center; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,.25);
