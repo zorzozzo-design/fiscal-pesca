@@ -369,7 +369,7 @@ test('Tramandaí, bagre: autorizado na lista municipal fica ok fora do defeso; s
   const bagre = (especie, data, autorizadoBagre) => checar(ab({ data, pescado: [{ especie, kg: 5 }] }), { ...cfg, autorizadoBagre });
   const ok = bagre('Bagre-branco (Genidens barbus)', '2026-11-10', true);
   assert.ok(ok.some(m => m.regra === 'R27' && m.nivel === 'ok' && /15\/12/.test(m.texto)));
-  // Fora da safra do automonitoramento (01/11 a 14/12), a lista não autoriza: bagre-branco volta a ser ameaçado proibido.
+  // Antes de 01/11/2026 (fora da safra do automonitoramento), a lista não autoriza: bagre-branco volta a ser ameaçado proibido.
   assert.ok(bagre('Bagre-branco (Genidens barbus)', '2026-06-10', true).some(m => m.regra === 'R27' && m.nivel === 'vermelho'));
   assert.ok(!bagre('Bagre-branco (Genidens barbus)', '2026-06-10', true).some(m => m.nivel === 'ok'));
   assert.ok(!ok.some(m => m.nivel === 'vermelho'));
@@ -418,7 +418,7 @@ test('Área de exclusão da Barra de Tramandaí (IN 17, art. 2º): mapa de refer
   assert.ok(LOCAIS.mar.includes('Área da Barra de Tramandaí (IN 17, art. 2º)'));
 });
 
-test('R39: de 01/11 a 14/12, na Bacia do Tramandaí, bagre só para quem está no automonitoramento', () => {
+test('R39: a partir de 01/11/2026, na safra, na Bacia do Tramandaí, bagre só para quem está no automonitoramento', () => {
   const bagre = (especie, data, autorizadoBagre, area = 'tramandai') => checar(ab({ area, data, pescado: [{ especie, kg: 5 }] }), { ...cfg, autorizadoBagre });
   const r39 = (...a) => bagre(...a).filter(m => m.regra === 'R39');
   for (const d of ['2026-11-01T06:00', '2026-11-20T10:00', '2026-12-14T23:00']) {
@@ -568,4 +568,27 @@ test('R44: aviãozinho no mar é vermelho (rol de petrechos taxativo)', () => {
   assert.equal(mar({ localTipo: 'Praia (desembarcado)', embarcacao: 'Nenhuma', petrechos: [pet('Aviãozinho')] }).length, 1);
   assert.equal(mar({ petrechos: [pet('Tarrafa')] }).length, 0);
   assert.ok(!tem(ab({ localTipo: 'Laguna do Armazém', petrechos: [pet('Aviãozinho', { malhaMm: 25 })] }), 'R44'));
+});
+
+test('Lei 15.587/2026: espécie ameaçada mantém o art. 34 e indica as hipóteses dos arts. 29, § 4º, I e 29-A, § 2º, I', () => {
+  const r = checar(ab({ area: 'mar', localTipo: 'Praia (desembarcado)', pescado: [{ especie: 'Miraguaia (Pogonias courbina)', kg: 3 }] }), cfg).find(m => m.regra === 'R27');
+  assert.equal(r.nivel, 'vermelho');
+  assert.match(r.enquadramento, /art\. 34, p\. ún\., I/);
+  assert.match(r.enquadramento, /art\. 29, § 4º, I/);
+  assert.match(r.enquadramento, /art\. 29-A, § 2º, I/);
+  assert.match(r.enquadramento, /não pacificada/);
+  assert.match(r.norma, /1\.667\/2026/);
+  assert.doesNotMatch(r.norma, /445\/2014/); // revogada pela Portaria GM/MMA 1.667/2026
+});
+
+test('Bagre na Bacia do Tramandaí: safra 2027 de 01/04 a 14/12, só automonitoramento (processo 5070910-33.2015.4.04.7100)', () => {
+  const bagre = (especie, data, autorizadoBagre) => checar(ab({ data, pescado: [{ especie, kg: 5 }] }), { ...cfg, autorizadoBagre });
+  const r39 = bagre('Bagre (Genidens genidens)', '2027-04-10T10:00', false).filter(m => m.regra === 'R39');
+  assert.equal(r39.length, 1);
+  assert.match(r39[0].texto, /01\/04 a 14\/12/);
+  assert.match(r39[0].norma, /5070910-33\.2015\.4\.04\.7100/);
+  assert.deepEqual(bagre('Bagre (Genidens genidens)', '2027-03-31T10:00', false).filter(m => m.regra === 'R39'), []); // defeso: R09
+  const ok = bagre('Bagre-branco (Genidens barbus)', '2027-05-10T10:00', true);
+  assert.ok(ok.some(m => m.regra === 'R27' && m.nivel === 'ok') && !ok.some(m => m.nivel === 'vermelho'));
+  assert.ok(globalThis.Normas.defesosDe('tramandai', '2027-05-10').some(d => d.nome.startsWith('Bagre') && d.estado === 'vigente'));
 });

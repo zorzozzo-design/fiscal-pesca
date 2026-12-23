@@ -98,10 +98,11 @@ const NORMA_PARNA = 'Decreto 93.546/1986 (limites aproximados); Lei 9.985/2000, 
 const TAMANHO_MINIMO = { 'tainha': 35, 'anchova': 35, 'linguado': 35, 'corvina': 25, 'miraguaia': 65, 'pescada-olhuda': 30, 'pescadinha': 25,
   'papa-terra': 20, 'bagre-branco': 40, 'bagre': 20, 'peixe-rei': 10, 'parati': 20, 'robalo-peva': 30, 'robalo-flecha': 50 };
 
-// Espécies ameaçadas (Decreto RS 51.797/2014; Portaria MMA 445/2014; bagres: Portaria Interministerial SEAP/MMA 39/2018).
+// Espécies ameaçadas (Decreto RS 51.797/2014; Portaria GM/MMA 1.667/2026, que revogou a Portaria MMA 445/2014; bagres: Portaria Interministerial SEAP/MMA 39/2018).
+// Dourado, namorado e peixe-folha não estão na lista federal de 2026; seguem na lista do RS.
 // Casadas pelo nome sem acento; o grupo de conferência pega nomes genéricos de grupos com espécies ameaçadas.
 const AMEACADAS = [
-  [/bagre-branco|barbus/, 'Genidens barbus'], [/planifrons/, 'Genidens planifrons'], [/miraguaia|pogonias/, 'Pogonias cromis'],
+  [/bagre-branco|barbus/, 'Genidens barbus'], [/planifrons/, 'Genidens planifrons'], [/miraguaia|pogonias/, 'Pogonias courbina'],
   [/garoupa-verdadeira|marginatus/, 'Epinephelus marginatus'], [/bicudo/, 'Odontesthes bicudo'],
   // Água doce. "Dourado" no mar é outro peixe (Coryphaena), por isso só fora do mar.
   [/^dourado|salminus/, 'Salminus brasiliensis', 'continental'], [/surubim|^pintado(?![- ]amarelo)|pseudoplatystoma/, 'Pseudoplatystoma corruscans', 'continental'],
@@ -112,13 +113,15 @@ const AMEACADAS = [
 // Só nas águas costeiras e estuarinas: nas bacias interiores "bagre" e "raia" são outras espécies.
 const CONFERIR_ESPECIE = /^(bagre|garoupa|cacao|raia|viola|tubarao)/;
 const LAGOAS_BICUDO = ['emboaba', 'caconde', 'bicudo', 'lessa'];
-const NORMA_SAFRA_BAGRE = 'Projeto de Automonitoramento da Pesca do Bagre, autorizado pela 9ª Vara Federal de Porto Alegre (safra 2026); IN 17/2004, art. 14; Lei RS 15.223/2018, art. 30, III';
-const NORMA_AMEACADAS = 'Lei RS 15.223/2018, art. 30, III; Decreto RS 51.797/2014; Portaria MMA 445/2014';
+const NORMA_SAFRA_BAGRE = 'Projeto de Automonitoramento da Pesca do Bagre, autorizado pela Justiça Federal (9ª Vara Federal de Porto Alegre, processo 5070910-33.2015.4.04.7100, safras 2026 e 2027); IN 17/2004, art. 14; Lei RS 15.223/2018, art. 30, III';
+const NORMA_AMEACADAS = 'Lei RS 15.223/2018, art. 30, III; Decreto RS 51.797/2014; Portaria GM/MMA 1.667/2026 (lista federal) e 1.666/2026 (restrições)';
 
 // Crime e infração administrativa separados. Art. 36 da Lei 9.605: pesca é todo ato tendente a retirar peixe (inclui a tentativa).
 const CRIME_34 = 'Crime: Lei 9.605/98, art. 34 c/c art. 36 · Infração: Dec. 6.514/2008, art. 35';
 const CRIME_34_II = 'Crime: Lei 9.605/98, art. 34, p. ún., II c/c art. 36 · Infração: Dec. 6.514/2008, art. 35, p. ún., II';
 const CRIME_34_I = 'Crime: Lei 9.605/98, art. 34, p. ún., I c/c art. 36 · Infração: Dec. 6.514/2008, art. 35, p. ún., I';
+// Lei 15.587/2026: penas maiores nos crimes contra a fauna (o art. 34 não mudou). Para a espécie ameaçada, hipóteses em análise.
+const CRIME_AMEACADA = CRIME_34_I + ' · Lei 15.587/2026, hipóteses (interpretação não pacificada, consulte a assessoria jurídica e o MP): captura, art. 29, § 4º, I (3 a 7,5 anos); guarda, transporte ou venda, art. 29-A, § 2º, I (3 a 8 anos)';
 
 const chave = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const mmdd = data => data.slice(5, 10);
@@ -355,18 +358,18 @@ function checar(ab, cfg = {}) {
   // R27: espécie ameaçada, proibida em qualquer local e época (acima dos calendários da IN 17 e da INC 03).
   for (const p of pes) {
     const k = chave(p.especie);
-    // Bacia do Tramandaí: safra do bagre por automonitoramento, autorizada pela Justiça Federal safra a safra (9ª Vara Federal de
-    // Porto Alegre), de 01/11 até o defeso da IN 17 (15/12 a 31/03). Só para quem está na lista. G. planifrons segue proibido.
-    const safra = ab.area === 'tramandai' && k.startsWith('bagre') && entre(data, '11-01', '12-14');
+    // Bacia do Tramandaí: safra do bagre por automonitoramento, autorizada pela Justiça Federal (safras 2026 e 2027). Desde 01/11/2026
+    // (bagre-branco na lista federal), fora do defeso da IN 17 (15/12 a 31/03) só pesca quem está na lista. G. planifrons segue proibido.
+    const safra = ab.area === 'tramandai' && k.startsWith('bagre') && data >= '2026-11-01' && entre(data, '04-01', '12-14');
     if (safra && cfg.autorizadoBagre && !/planifrons/.test(k)) {
-      add('R27', 'ok', `${p.especie}: pescador na lista do automonitoramento. Safra de 01/11 a 14/12 (defeso a partir de 15/12).`, NORMA_SAFRA_BAGRE, '');
+      add('R27', 'ok', `${p.especie}: pescador na lista do automonitoramento. Safra de 01/04 a 14/12 (defeso de 15/12 a 31/03).`, NORMA_SAFRA_BAGRE, '');
       continue;
     }
-    if (safra) add('R39', 'vermelho', `${p.especie}: de 01/11 a 14/12, a pesca do bagre só é permitida a quem está no automonitoramento (lista municipal). Pessoa fora da lista.`, NORMA_SAFRA_BAGRE, CRIME_34);
+    if (safra) add('R39', 'vermelho', `${p.especie}: na safra (01/04 a 14/12), a pesca do bagre só é permitida a quem está no automonitoramento (lista municipal). Pessoa fora da lista.`, NORMA_SAFRA_BAGRE, CRIME_34);
     const am = AMEACADAS.find(([re, , onde]) => re.test(k) && !(onde === 'continental' && ab.area === 'mar'));
-    if (am) add('R27', 'vermelho', `${p.especie}: espécie ameaçada${k.includes(chave(am[1])) ? '' : ` (${am[1]})`}, pesca proibida em qualquer local e época.`, NORMA_AMEACADAS, CRIME_34_I);
+    if (am) add('R27', 'vermelho', `${p.especie}: espécie ameaçada${k.includes(chave(am[1])) ? '' : ` (${am[1]})`}, pesca proibida em qualquer local e época.`, NORMA_AMEACADAS, CRIME_AMEACADA);
     else if (CONFERIR_ESPECIE.test(k) && !['outras', 'uruguai', 'mirim'].includes(ab.area)) add('R27', 'amarelo', `${p.especie}: confira a espécie. Há espécies ameaçadas neste grupo, proibidas o ano todo.${
-      ab.area === 'tramandai' && k.startsWith('bagre') ? ' Na Bacia do Tramandaí, o bagre só é permitido ao pescador da lista municipal (automonitoramento), de 01/11 a 14/12.' : ''}`, NORMA_AMEACADAS, CRIME_34_I);
+      ab.area === 'tramandai' && k.startsWith('bagre') ? ' Na Bacia do Tramandaí, o bagre só é permitido ao pescador da lista municipal (automonitoramento), de 01/04 a 14/12.' : ''}`, NORMA_AMEACADAS, CRIME_34_I);
     // O peixe-rei-bicudo só existe nas lagoas Emboaba, Caconde, do Horácio e do Lessa (Malabarba e outros, 2013).
     else if (k.startsWith('peixe-rei') && LAGOAS_BICUDO.includes(ab.localPescaId)) add('R27', 'amarelo', `${p.especie}: nesta lagoa vive o peixe-rei-bicudo (Odontesthes bicudo), ameaçado. Confira a espécie: focinho longo e pontudo.`, NORMA_AMEACADAS, CRIME_34_I);
   }
@@ -396,7 +399,7 @@ function multaReferencia(motivos, kg) {
 // Defesos e períodos por regime, para a faixa da tela inicial e o Guia. [nome, início MM-DD, fim MM-DD, texto, norma].
 const DEFESOS = {
   tramandai: [['Piracema (fora das lagoas Tramandaí, Armazém, Custódia e Manoel Vicente)', '11-01', '01-31', 'Nas demais lagoas e rios da bacia (Itapeva, Quadros, Pinguela, Malvas, Palmital, Passo e outras): só anzol simples, 1 petrecho e até 5 kg', 'IN IBAMA 197/2008, arts. 3º, V, e 4º'],
-    ['Bagre: safra do automonitoramento', '11-01', '12-14', 'Pesca de bagre só para quem está na lista municipal do automonitoramento', 'Automonitoramento autorizado pela Justiça Federal'],
+    ['Bagre: safra do automonitoramento', '04-01', '12-14', 'Pesca de bagre só para quem está na lista municipal do automonitoramento (desde 01/11/2026)', 'Justiça Federal, processo 5070910-33.2015.4.04.7100'],
     ['Bagre', '12-15', '03-31', 'Pesca de bagre proibida', 'IN MMA 17/2004, art. 14']],
   outras: [['Piracema', '11-01', '01-31', 'Só anzol simples, 1 petrecho e até 5 kg. Pesca proibida em lagoa marginal e a até 1.500 m de barragem', 'IN IBAMA 197/2008'],
     ['Lambari em reservatório', '11-01', '02-29', 'Pesca de lambari proibida em reservatório público', 'IN IBAMA 51/2004']],
@@ -435,7 +438,7 @@ const RESUMO = {
   tramandai: ['Licença: lista atual do MPA (IN 17, art. 22) ou lista municipal (o município assumiu o licenciamento). Amador: só linha e anzol, sem licença (art. 26, II).',
     'Rede de espera: malha mínima de 80 mm. Na Lagoa Tramandaí: malha mínima de 90 mm e até 500 m. Em rio, canal ou foz: proibida.',
     'Tarrafa de peixe: malha mínima de 60 mm. Arrasto: proibido.', 'Aviãozinho: só na Laguna do Armazém. Malha mínima de 25 mm. Até 10 redes por pescador.',
-    'Camarão: só na temporada da portaria anual. Bagre: só pescador da lista municipal (automonitoramento), de 01/11 a 14/12. De 15/12 a 31/03, proibido para todos.',
+    'Camarão: só na temporada da portaria anual. Bagre: só pescador da lista municipal (automonitoramento), de 01/04 a 14/12. De 15/12 a 31/03, proibido para todos.',
     'Locais proibidos: canal e boca da barra, ponte Giuseppe Garibaldi, Lagoa Gentil, Braço Morto do Imbé e 200 m da foz de rios (arts. 2º a 10). Com GPS, o app avisa nas áreas com coordenadas.',
     'Canal e boca da barra: só desembarcado, tarrafa de 60 mm, linha e anzol (um por pescador, até 3 anzóis) e a coca do profissional no ponto de Imbé; tarrafa embarcada de 25 mm só sob a ponte, sentido oeste (art. 2º, p. ún., red. INI MPA/MMA 7/2013).',
     'Petrechos com o número do RGP do pescador, menos linha e anzol com até 3 anzóis. Rede de espera: boias brancas na parte de cima (art. 21, red. INI 7/2013).',
@@ -477,7 +480,7 @@ const RESUMO_TODOS = ['Espécies ameaçadas: pesca proibida em qualquer local e 
 // Ficaram de fora os peixes-anuais, rivulídeos, lambaris e cascudos pequenos (não são alvo de pesca), citados em nota no Guia.
 const AMEACADAS_GUIA = [
   ['Bagre-branco, bagre-rosado', 'Genidens barbus', 'Estuário e mar', 'EN'], ['Bagre-boca-larga, bagre-cachorro', 'Genidens planifrons', 'Estuário e mar', 'CR'],
-  ['Miraguaia, corvina-negra', 'Pogonias cromis', 'Estuário e mar', 'EN'], ['Garoupa-verdadeira', 'Epinephelus marginatus', 'Mar', 'EN'],
+  ['Miraguaia, corvina-negra', 'Pogonias courbina (P. cromis no Decreto RS)', 'Estuário e mar', 'EN'], ['Garoupa-verdadeira', 'Epinephelus marginatus', 'Mar', 'EN'],
   ['Peixe-rei-bicudo', 'Odontesthes bicudo', 'Só nas lagoas Emboaba, Caconde, do Horácio e do Lessa (Osório e Tramandaí)', 'EN'], ['Dourado', 'Salminus brasiliensis', 'Rios: bacias da Laguna dos Patos e do Uruguai', 'EN e VU'],
   ['Surubim, pintado', 'Pseudoplatystoma corruscans', 'Rio Uruguai', 'EN'], ['Suruvi, surubim, bocudo', 'Steindachneridion scriptum', 'Rio Uruguai', 'EN'],
   ['Piracanjuba, bracanjuva, salmão-crioulo', 'Brycon orbignyanus', 'Rio Uruguai', 'CR'], ['Cascudo-preto', 'Pogonopoma obscurum', 'Rios', 'VU'],
