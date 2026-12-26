@@ -114,6 +114,7 @@ const AMEACADAS = [
 const CONFERIR_ESPECIE = /^(bagre|garoupa|cacao|raia|viola|tubarao)/;
 const LAGOAS_BICUDO = ['emboaba', 'caconde', 'bicudo', 'lessa'];
 const NORMA_SAFRA_BAGRE = 'Projeto de Automonitoramento da Pesca do Bagre, autorizado pela Justiça Federal (9ª Vara Federal de Porto Alegre, processo 5070910-33.2015.4.04.7100, safras 2026 e 2027); IN 17/2004, art. 14; Lei RS 15.223/2018, art. 30, III';
+const NORMA_BAGRE_MAR = 'Defeso do bagre no mar: mesmo período da Bacia do Tramandaí (IN 17/2004, art. 14). Portaria SUDEPE 42/1984: 01/01 a 31/03';
 const NORMA_AMEACADAS = 'Lei RS 15.223/2018, art. 30, III; Decreto RS 51.797/2014; Portaria GM/MMA 1.667/2026 (lista federal) e 1.666/2026 (restrições)';
 
 // Crime e infração administrativa separados. Art. 36 da Lei 9.605: pesca é todo ato tendente a retirar peixe (inclui a tentativa).
@@ -184,6 +185,10 @@ function checar(ab, cfg = {}) {
   }
 
   if (ab.area === 'mar') {
+    // Bagre no mar: mesmo período do defeso da Bacia do Tramandaí (IN 17/2004, art. 14), por decisão da equipe.
+    // A Portaria SUDEPE 42/1984 (planilha de defesos do MPA) fixa no mar de 01/01 a 31/03.
+    if (especie('bagre') && entre(data, '12-15', '03-31'))
+      add('R09', 'vermelho', 'Bagre no período proibido (15/12 a 31/03).', NORMA_BAGRE_MAR, CRIME_34);
     for (const p of pes) {
       const min = TAMANHO_MINIMO[chave(p.especie).split(' (')[0]];
       if (min && p.menorCm != null && p.menorCm < min)
@@ -359,9 +364,9 @@ function checar(ab, cfg = {}) {
   // R27: espécie ameaçada, proibida em qualquer local e época (acima dos calendários da IN 17 e da INC 03).
   for (const p of pes) {
     const k = chave(p.especie);
-    // Bacia do Tramandaí: safra do bagre por automonitoramento, autorizada pela Justiça Federal (safras 2026 e 2027). Desde 01/11/2026
+    // Bacia do Tramandaí: safra do bagre por automonitoramento, autorizada pela Justiça Federal (safras 2026 e 2027). Desde 27/10/2026
     // (bagre-branco na lista federal), fora do defeso da IN 17 (15/12 a 31/03) só pesca quem está na lista. G. planifrons segue proibido.
-    const safra = ab.area === 'tramandai' && k.startsWith('bagre') && data >= '2026-11-01' && entre(data, '04-01', '12-14');
+    const safra = ab.area === 'tramandai' && k.startsWith('bagre') && data >= '2026-10-27' && entre(data, '04-01', '12-14');
     if (safra && cfg.autorizadoBagre && !/planifrons/.test(k)) {
       add('R27', 'ok', `${p.especie}: pescador na lista do automonitoramento. Safra de 01/04 a 14/12 (defeso de 15/12 a 31/03).`, NORMA_SAFRA_BAGRE, '');
       continue;
@@ -400,7 +405,7 @@ function multaReferencia(motivos, kg) {
 // Defesos e períodos por regime, para a faixa da tela inicial e o Guia. [nome, início MM-DD, fim MM-DD, texto, norma].
 const DEFESOS = {
   tramandai: [['Piracema (fora das lagoas Tramandaí, Armazém, Custódia e Manoel Vicente)', '11-01', '01-31', 'Nas demais lagoas e rios da bacia (Itapeva, Quadros, Pinguela, Malvas, Palmital, Passo e outras): só anzol simples, 1 petrecho e até 5 kg', 'IN IBAMA 197/2008, arts. 3º, V, e 4º'],
-    ['Bagre: safra do automonitoramento', '04-01', '12-14', 'Pesca de bagre só para quem está na lista municipal do automonitoramento (desde 01/11/2026)', 'Justiça Federal, processo 5070910-33.2015.4.04.7100'],
+    ['Bagre: safra do automonitoramento', '04-01', '12-14', 'Pesca de bagre só para quem está na lista municipal do automonitoramento (desde 27/10/2026)', 'Justiça Federal, processo 5070910-33.2015.4.04.7100'],
     ['Bagre', '12-15', '03-31', 'Pesca de bagre proibida', 'IN MMA 17/2004, art. 14']],
   outras: [['Piracema', '11-01', '01-31', 'Só anzol simples, 1 petrecho e até 5 kg. Pesca proibida em lagoa marginal e a até 1.500 m de barragem', 'IN IBAMA 197/2008'],
     ['Lambari em reservatório', '11-01', '02-29', 'Pesca de lambari proibida em reservatório público', 'IN IBAMA 51/2004']],
@@ -408,6 +413,7 @@ const DEFESOS = {
     ['Lambari em reservatório', '11-01', '02-29', 'Pesca de lambari proibida em reservatório público', 'IN IBAMA 51/2004']],
   mirim: [['Defeso de todas as espécies', '11-01', '01-31', 'Pesca proibida na Lagoa Mirim e na Lagoa Mangueira', 'INC MMA/SEAP 02/2004']],
   mar: [['Anchova', '12-01', '03-31', 'Pesca de anchova proibida', 'INI MPA/MMA 02/2009'],
+    ['Bagre', '12-15', '03-31', 'Pesca de bagre proibida (mesmo período da Bacia do Tramandaí)', 'IN MMA 17/2004, art. 14; Portaria SUDEPE 42/1984 (01/01 a 31/03)'],
     ['Barras e desembocaduras', '03-15', '08-15', 'Nas desembocaduras, só tarrafa', 'IN IBAMA 171/2008']],
   patos: [['Barras e desembocaduras', '03-15', '08-15', 'Nas desembocaduras, só tarrafa', 'IN IBAMA 171/2008']],
   peixe: [['Barras e desembocaduras', '03-15', '08-15', 'Nas desembocaduras, só tarrafa', 'IN IBAMA 171/2008']],

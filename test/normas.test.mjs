@@ -369,7 +369,7 @@ test('Tramandaí, bagre: autorizado na lista municipal fica ok fora do defeso; s
   const bagre = (especie, data, autorizadoBagre) => checar(ab({ data, pescado: [{ especie, kg: 5 }] }), { ...cfg, autorizadoBagre });
   const ok = bagre('Bagre-branco (Genidens barbus)', '2026-11-10', true);
   assert.ok(ok.some(m => m.regra === 'R27' && m.nivel === 'ok' && /15\/12/.test(m.texto)));
-  // Antes de 01/11/2026 (fora da safra do automonitoramento), a lista não autoriza: bagre-branco volta a ser ameaçado proibido.
+  // Antes de 27/10/2026 (fora da safra do automonitoramento), a lista não autoriza: bagre-branco volta a ser ameaçado proibido.
   assert.ok(bagre('Bagre-branco (Genidens barbus)', '2026-06-10', true).some(m => m.regra === 'R27' && m.nivel === 'vermelho'));
   assert.ok(!bagre('Bagre-branco (Genidens barbus)', '2026-06-10', true).some(m => m.nivel === 'ok'));
   assert.ok(!ok.some(m => m.nivel === 'vermelho'));
@@ -418,16 +418,16 @@ test('Área de exclusão da Barra de Tramandaí (IN 17, art. 2º): mapa de refer
   assert.ok(LOCAIS.mar.includes('Área da Barra de Tramandaí (IN 17, art. 2º)'));
 });
 
-test('R39: a partir de 01/11/2026, na safra, na Bacia do Tramandaí, bagre só para quem está no automonitoramento', () => {
+test('R39: a partir de 27/10/2026, na safra, na Bacia do Tramandaí, bagre só para quem está no automonitoramento', () => {
   const bagre = (especie, data, autorizadoBagre, area = 'tramandai') => checar(ab({ area, data, pescado: [{ especie, kg: 5 }] }), { ...cfg, autorizadoBagre });
   const r39 = (...a) => bagre(...a).filter(m => m.regra === 'R39');
-  for (const d of ['2026-11-01T06:00', '2026-11-20T10:00', '2026-12-14T23:00']) {
+  for (const d of ['2026-10-27T06:00', '2026-11-01T06:00', '2026-11-20T10:00', '2026-12-14T23:00']) {
     const r = r39('Bagre (Genidens genidens)', d, false);
     assert.equal(r.length, 1, d); assert.equal(r[0].nivel, 'vermelho'); assert.match(r[0].texto, /automonitoramento/);
   }
   assert.equal(r39('Bagre', '2026-11-10T10:00', false).length, 1); // sem espécie também
   assert.deepEqual(r39('Bagre (Genidens genidens)', '2026-11-10T10:00', true), []); // na lista
-  assert.deepEqual(r39('Bagre (Genidens genidens)', '2026-10-31T10:00', false), []); // antes de 01/11
+  assert.deepEqual(r39('Bagre (Genidens genidens)', '2026-10-26T10:00', false), []); // antes de 27/10
   assert.deepEqual(r39('Bagre (Genidens genidens)', '2026-12-20T10:00', false), []); // defeso: R09
   assert.deepEqual(r39('Bagre (Genidens genidens)', '2026-11-10T10:00', false, 'mar'), []); // fora da bacia
   assert.ok(bagre('Bagre (Genidens genidens)', '2026-12-20T10:00', false).some(m => m.regra === 'R09'));
@@ -599,4 +599,20 @@ test('Crime de pesca: não cabe TC, condução à DP (só com motivo vermelho de
   assert.equal(conducaoDP([{ nivel: 'vermelho', enquadramento: 'Crime: Lei 9.605/98, art. 34 c/c art. 36 · Infração: Dec. 6.514/2008, art. 35' }]), true);
   assert.equal(conducaoDP([{ nivel: 'amarelo', enquadramento: 'Crime: Lei 9.605/98, art. 34' }]), false);
   assert.equal(conducaoDP([{ nivel: 'vermelho', enquadramento: '' }, { nivel: 'vermelho' }]), false); // só infração ou norma municipal
+});
+
+test('R09 no mar: bagre de 15/12 a 31/03, mesmo período da bacia', () => {
+  const mar = data => checar(ab({ area: 'mar', localTipo: 'Praia (desembarcado)', data, pescado: [{ especie: 'Bagre (Genidens genidens)', kg: 2 }] }), cfg);
+  for (const d of ['2026-12-15T06:00', '2026-12-31T10:00', '2027-01-15T10:00', '2027-03-31T23:00']) {
+    const r = mar(d).filter(m => m.regra === 'R09');
+    assert.equal(r.length, 1, d); assert.equal(r[0].nivel, 'vermelho'); assert.match(r[0].norma, /SUDEPE 42\/1984/);
+  }
+  for (const d of ['2026-12-14T23:00', '2027-04-01T06:00']) assert.ok(!mar(d).some(m => m.regra === 'R09'), d);
+  assert.ok(!checar(ab({ area: 'mar', localTipo: 'Praia (desembarcado)', data: '2027-01-15T10:00', pescado: [{ especie: 'Tainha', kg: 2 }] }), cfg).some(m => m.regra === 'R09'));
+});
+
+test('Defesos do mar: bagre aparece na faixa de 15/12 a 31/03', () => {
+  const nomes = data => globalThis.Normas.defesosDe('mar', data).map(d => d.nome);
+  assert.ok(nomes('2026-12-26').includes('Bagre'));
+  assert.ok(!nomes('2027-06-10').includes('Bagre'));
 });
