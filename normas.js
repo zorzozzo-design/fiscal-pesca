@@ -238,9 +238,9 @@ function checar(ab, cfg = {}) {
     else if (naParna) add('R41', 'vermelho', 'Pelo GPS, o ponto fica dentro do Parque Nacional da Lagoa do Peixe: pesca só para os pescadores artesanais do Termo de Compromisso. Amador e pessoa sem RGP não podem pescar.', NORMA_PARNA, CRIME_34);
   }
 
-  // R42: drone para lançar linha ou rede. O rol de petrechos (amador: INI MPA/MMA 09/2012, art. 5º; profissional: normas de cada área) é taxativo.
+  // R42: drone para lançar linha ou rede. O rol de petrechos (amador: Portaria SAP/MAPA 616/2022, art. 4º, que revogou a INI MPA/MMA 09/2012; profissional: normas de cada área) é taxativo.
   if (de('Drone (lançamento de linha)').length)
-    add('R42', 'vermelho', 'Pesca com drone: técnica e petrecho fora do rol permitido, para amador e profissional.', 'INI MPA/MMA 09/2012, art. 5º (rol taxativo); Lei 9.605/98, art. 34, p. ún., II', CRIME_34_II);
+    add('R42', 'vermelho', 'Pesca com drone: técnica e petrecho fora do rol permitido, para amador e profissional.', 'Portaria SAP/MAPA 616/2022, art. 4º (rol taxativo); Lei 9.605/98, art. 34, p. ún., II', CRIME_34_II);
 
   // Coca (puçá) na área da Barra: só no ponto de Imbé (art. 2º, p. ún., IV).
   const naBarra = local.startsWith('Canal da Barra') || local.startsWith('Área da Barra de Tramandaí') || (ab.gps && noPoligono([ab.gps.lat, ab.gps.lon], BARRA_TRAMANDAI));
@@ -383,12 +383,11 @@ function checar(ab, cfg = {}) {
   if (ab.categoria === 'Amador') {
     const limite = ab.area === 'mar' ? 15 : 10; // águas continentais e estuarinas 10 kg (art. 7º); marinhas 15 kg (art. 8º)
     if (kg > limite) add('R17', 'vermelho', `Amador com ${num(kg)} kg (cota de ${limite} kg mais 1 exemplar): confira se o excedente é um único exemplar.`, `Portaria SAP/MAPA 616/2022, art. ${limite === 15 ? '8º' : '7º'}`, CRIME_34_II);
-    // R35: petrechos do amador (art. 4º): linha de mão, caniço, vara com molinete ou carretilha, arbalete, puçá-de-siri e
-    // bomba manual de isca. Rede, tarrafa, espinhel, covo e afins ficam de fora. Tramandaí e Patos já têm a regra "só linha" no semáforo.
+    // R35: petrechos do amador (art. 4º): linha de mão, caniço simples, vara com molinete ou carretilha, arbalete ou espingarda de mergulho, puçá-de-siri, bomba de sucção manual para isca e slingshot (só em lagoa marginal). Rede, tarrafa, espinhel, covo e afins ficam de fora. Tramandaí e Patos já têm a regra "só linha" no semáforo.
     if (!['tramandai', 'patos'].includes(ab.area)) {
       const proibidos = [...new Set(pets.filter(p => !['Linha e anzol', 'Outro'].includes(p.tipo)).map(p => p.tipo))];
       if (proibidos.length) add('R35', 'vermelho', `Amador com petrecho não permitido: ${proibidos.join(', ').toLowerCase()}.`, 'Portaria SAP/MAPA 616/2022, art. 4º', CRIME_34_II);
-      if (de('Outro').length) add('R35', 'amarelo', 'Amador com petrecho "outro": só valem linha de mão, caniço, vara com molinete ou carretilha, arbalete, puçá-de-siri e bomba manual de isca. Confira.', 'Portaria SAP/MAPA 616/2022, art. 4º', CRIME_34_II);
+      if (de('Outro').length) add('R35', 'amarelo', 'Amador com petrecho "outro": só valem linha de mão, caniço simples, vara com molinete ou carretilha, arbalete ou espingarda de mergulho, puçá-de-siri, bomba de sucção manual para isca e slingshot (só em lagoa marginal). Confira.', 'Portaria SAP/MAPA 616/2022, art. 4º', CRIME_34_II);
     }
   }
   return out;
@@ -480,7 +479,7 @@ const RESUMO = {
 const RESUMO_TODOS = ['Espécies ameaçadas: pesca proibida em qualquer local e época (bagre-branco, miraguaia, dourado, surubim, garoupa-verdadeira e outras).',
   'Amador, cota: até 10 kg em rio, lagoa e estuário. Até 15 kg no mar. Mais 1 exemplar (Portaria SAP/MAPA 616/2022).',
   'Amador: venda do pescado proibida. Transporte em postas, filés ou sem cabeça: proibido.',
-  'Amador, petrechos: só linha de mão, caniço, vara com molinete ou carretilha, arbalete, puçá-de-siri e bomba manual de isca (art. 4º).',
+  'Amador, petrechos: só linha de mão, caniço simples, vara com molinete ou carretilha, arbalete ou espingarda de mergulho, puçá-de-siri, bomba de sucção manual para isca e slingshot (só em lagoa marginal) (Portaria SAP/MAPA 616/2022, art. 4º).',
   'Amador, licença: obrigatória. Exceção: só linha de mão ou caniço simples (IN MPA 05/2012).'];
 
 // Guia: peixes ameaçados do RS que aparecem na pesca (Decreto RS 51.797/2014, Anexo I). [popular, científico, ambiente, categoria].

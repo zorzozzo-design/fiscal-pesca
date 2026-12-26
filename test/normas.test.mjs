@@ -616,3 +616,9 @@ test('Defesos do mar: bagre aparece na faixa de 15/12 a 31/03', () => {
   assert.ok(nomes('2026-12-26').includes('Bagre'));
   assert.ok(!nomes('2027-06-10').includes('Bagre'));
 });
+
+test('Amador: base legal é a Portaria SAP/MAPA 616/2022 (a INI MPA/MMA 09/2012 foi revogada pelo art. 19)', () => {
+  const r = checar(ab({ area: 'mar', localTipo: 'Praia (desembarcado)', petrechos: [pet('Drone (lançamento de linha)')] }), cfg).find(m => m.regra === 'R42');
+  assert.ok(r.norma.includes('616/2022, art. 4º'));
+  assert.ok(!r.norma.includes('09/2012'));
+});
