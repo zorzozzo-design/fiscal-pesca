@@ -622,3 +622,15 @@ test('Amador: base legal é a Portaria SAP/MAPA 616/2022 (a INI MPA/MMA 09/2012 
   assert.ok(r.norma.includes('616/2022, art. 4º'));
   assert.ok(!r.norma.includes('09/2012'));
 });
+
+test('R42: cita a Lei RS 15.223/2018 (amador: art. 6º, § 4º; qualquer pescador: art. 30, VI, c)', () => {
+  const r = checar(ab({ area: 'mar', petrechos: [pet('Drone (lançamento de linha)')] }), cfg).find(m => m.regra === 'R42');
+  assert.match(r.norma, /Lei RS 15\.223\/2018, art\. 30, VI, c/);
+  assert.match(r.norma, /Amador: Lei RS 15\.223\/2018, art\. 6º, § 4º/);
+});
+
+test('R35: cita a Lei RS 15.223/2018, art. 6º, § 4º, menos no puçá, que a lei estadual permite', () => {
+  const r = tipo => checar(ab({ area: 'mar', data: '2026-06-10', categoria: 'Amador', petrechos: [pet(tipo, { malhaMm: 80 })], pescado: [] }), cfg).find(m => m.regra === 'R35' && m.nivel === 'vermelho');
+  assert.match(r('Tarrafa').norma, /15\.223\/2018, art\. 6º, § 4º/);
+  assert.ok(!r('Puçá (coca)').norma.includes('15.223'));
+});

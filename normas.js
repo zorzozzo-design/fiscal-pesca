@@ -238,9 +238,9 @@ function checar(ab, cfg = {}) {
     else if (naParna) add('R41', 'vermelho', 'Pelo GPS, o ponto fica dentro do Parque Nacional da Lagoa do Peixe: pesca só para os pescadores artesanais do Termo de Compromisso. Amador e pessoa sem RGP não podem pescar.', NORMA_PARNA, CRIME_34);
   }
 
-  // R42: drone para lançar linha ou rede. O rol de petrechos (amador: Portaria SAP/MAPA 616/2022, art. 4º, que revogou a INI MPA/MMA 09/2012; profissional: normas de cada área) é taxativo.
+  // R42: drone para lançar linha ou rede. O rol de petrechos (amador: Lei RS 15.223/2018, art. 6º, § 4º, "só será permitida", e Portaria SAP/MAPA 616/2022, art. 4º; profissional: normas de cada área) é taxativo.
   if (de('Drone (lançamento de linha)').length)
-    add('R42', 'vermelho', 'Pesca com drone: técnica e petrecho fora do rol permitido, para amador e profissional.', 'Portaria SAP/MAPA 616/2022, art. 4º (rol taxativo); Lei 9.605/98, art. 34, p. ún., II', CRIME_34_II);
+    add('R42', 'vermelho', 'Pesca com drone: técnica e petrecho fora do rol permitido, para amador e profissional.', 'Lei RS 15.223/2018, art. 30, VI, c. Amador: Lei RS 15.223/2018, art. 6º, § 4º, e Portaria SAP/MAPA 616/2022, art. 4º (rol taxativo)', CRIME_34_II);
 
   // Coca (puçá) na área da Barra: só no ponto de Imbé (art. 2º, p. ún., IV).
   const naBarra = local.startsWith('Canal da Barra') || local.startsWith('Área da Barra de Tramandaí') || (ab.gps && noPoligono([ab.gps.lat, ab.gps.lon], BARRA_TRAMANDAI));
@@ -386,7 +386,9 @@ function checar(ab, cfg = {}) {
     // R35: petrechos do amador (art. 4º): linha de mão, caniço simples, vara com molinete ou carretilha, arbalete ou espingarda de mergulho, puçá-de-siri, bomba de sucção manual para isca e slingshot (só em lagoa marginal). Rede, tarrafa, espinhel, covo e afins ficam de fora. Tramandaí e Patos já têm a regra "só linha" no semáforo.
     if (!['tramandai', 'patos'].includes(ab.area)) {
       const proibidos = [...new Set(pets.filter(p => !['Linha e anzol', 'Outro'].includes(p.tipo)).map(p => p.tipo))];
-      if (proibidos.length) add('R35', 'vermelho', `Amador com petrecho não permitido: ${proibidos.join(', ').toLowerCase()}.`, 'Portaria SAP/MAPA 616/2022, art. 4º', CRIME_34_II);
+      if (proibidos.length) add('R35', 'vermelho', `Amador com petrecho não permitido: ${proibidos.join(', ').toLowerCase()}.`,
+        // A lei estadual permite o puçá ao amador; a portaria federal, só o puçá-de-siri.
+        `${proibidos.includes('Puçá (coca)') ? '' : 'Lei RS 15.223/2018, art. 6º, § 4º; '}Portaria SAP/MAPA 616/2022, art. 4º`, CRIME_34_II);
       if (de('Outro').length) add('R35', 'amarelo', 'Amador com petrecho "outro": só valem linha de mão, caniço simples, vara com molinete ou carretilha, arbalete ou espingarda de mergulho, puçá-de-siri, bomba de sucção manual para isca e slingshot (só em lagoa marginal). Confira.', 'Portaria SAP/MAPA 616/2022, art. 4º', CRIME_34_II);
     }
   }
